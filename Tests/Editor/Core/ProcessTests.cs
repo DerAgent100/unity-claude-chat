@@ -63,3 +63,35 @@ namespace DerAgent100.ClaudeChat.Tests
         }
     }
 }
+namespace DerAgent100.ClaudeChat.Tests
+{
+    public class RealHistoryTests
+    {
+        // Reads the user's own transcripts and prints counts only.
+        [Test, Explicit]
+        public void Real_history_lists_quickly()
+        {
+            var clock = System.Diagnostics.Stopwatch.StartNew();
+            var chats = new ChatStore().List();
+            TestContext.Progress.WriteLine($"{chats.Count} chats in {clock.ElapsedMilliseconds} ms, without folder: {chats.FindAll(c => c.Folder == null).Count}");
+        }
+    }
+}
+namespace DerAgent100.ClaudeChat.Tests
+{
+    public class TrustTests
+    {
+        [Test]
+        public void Folder_with_own_claude_settings_is_detected()
+        {
+            var dir = System.IO.Directory.CreateDirectory(System.IO.Path.Combine(System.IO.Path.GetTempPath(), "cctrust" + System.Guid.NewGuid().ToString("N"))).FullName;
+            try
+            {
+                Assert.IsFalse(Protocol.BringsOwnSettings(dir));
+                System.IO.File.WriteAllText(System.IO.Path.Combine(dir, ".mcp.json"), "{}");
+                Assert.IsTrue(Protocol.BringsOwnSettings(dir));
+            }
+            finally { System.IO.Directory.Delete(dir, true); }
+        }
+    }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "DerAgent100.ClaudeChat.Editor",
+  "rootNamespace": "DerAgent100.ClaudeChat",
+  "references": [],
+  "includePlatforms": ["Editor"]
+}

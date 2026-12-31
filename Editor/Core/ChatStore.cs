@@ -37,6 +37,13 @@ namespace DerAgent100.ClaudeChat
             return Path.Combine(config, "projects");
         }
 
+        public static string FindTranscript(string sessionId, string root = null)
+        {
+            root = root ?? DefaultRoot();
+            if (string.IsNullOrEmpty(sessionId) || !Directory.Exists(root)) return null;
+            return Directory.GetDirectories(root).Select(folder => Path.Combine(folder, sessionId + ".jsonl")).FirstOrDefault(File.Exists);
+        }
+
         public List<ChatInfo> List()
         {
             var chats = new List<ChatInfo>();
@@ -75,9 +82,12 @@ namespace DerAgent100.ClaudeChat
                 }
             }
 
+            // Parsing every line would make the list slow, so only lines that can contribute are parsed.
+            bool Useful(string line) =>
+                line.Contains("-title\"") || (info.Folder == null && line.Contains("\"cwd\"")) || (info.Preview == null && line.Contains("\"user\""));
             var length = new FileInfo(file).Length;
-            Scan(Records(file, 0, HeadBytes));
-            if (length > HeadBytes) Scan(Records(file, Math.Max(HeadBytes, length - TailBytes), TailBytes));
+            Scan(Records(file, 0, HeadBytes, Useful));
+            if (length > HeadBytes) Scan(Records(file, Math.Max(HeadBytes, length - TailBytes), TailBytes, Useful));
             info.Title = custom ?? generated ?? info.Preview;
             return info.Title == null ? null : info;
         }
@@ -161,9 +171,9 @@ namespace DerAgent100.ClaudeChat
         static FileStream Open(string file) => new FileStream(file, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
 
         /// <summary>Complete JSON lines starting at or after <paramref name="start"/>, reading about <paramref name="count"/> bytes.</summary>
-        static List<JObject> Records(string file, long start, long count)
+        static IEnumerable<JObject> Records(string file, long start, long count, Func<string, bool> wanted = null)
         {
-            var records = new List<JObject>();
+            string[] lines;
             using (var stream = Open(file))
             {
                 stream.Position = start;
@@ -171,15 +181,16 @@ namespace DerAgent100.ClaudeChat
                 var read = 0;
                 int n;
                 while (read < buffer.Length && (n = stream.Read(buffer, read, buffer.Length - read)) > 0) read += n;
-                var lines = Encoding.UTF8.GetString(buffer, 0, read).Split('\n');
-                // A cut-off first or last line simply fails to parse and is dropped.
-                for (var i = 0; i < lines.Length; i++)
-                {
-                    var record = TryParse(lines[i]);
-                    if (record != null) records.Add(record);
-                }
+                lines = Encoding.UTF8.GetString(buffer, 0, read).Split('\n');
             }
-            return records;
+            // Lazy, so that the filter sees what earlier records already provided.
+            // A cut-off first or last line simply fails to parse and is dropped.
+            foreach (var line in lines)
+            {
+                if (wanted != null && !wanted(line)) continue;
+                var record = TryParse(line);
+                if (record != null) yield return record;
+            }
         }
 
         static JObject TryParse(string line)

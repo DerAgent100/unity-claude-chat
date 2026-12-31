@@ -1,0 +1,8 @@
+{
+  "name": "DerAgent100.ClaudeChat.Tests",
+  "references": ["DerAgent100.ClaudeChat.Editor", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

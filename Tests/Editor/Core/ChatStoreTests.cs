@@ -91,6 +91,15 @@ namespace DerAgent100.ClaudeChat.Tests
         }
 
         [Test]
+        public void Finds_the_transcript_of_a_session()
+        {
+            var path = Write("abc", User("x"));
+            Assert.AreEqual(path, ChatStore.FindTranscript("abc", root));
+            Assert.IsNull(ChatStore.FindTranscript("zzz", root));
+            Assert.IsNull(ChatStore.FindTranscript(null, root));
+        }
+
+        [Test]
         public void Missing_root_gives_empty_list()
             => Assert.IsEmpty(new ChatStore(Path.Combine(root, "none")).List());
 

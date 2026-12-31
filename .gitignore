@@ -4,3 +4,5 @@ bin/
 obj/
 *.zip
 .superpowers/
+*.gen.csproj
+*.gen.csproj.meta

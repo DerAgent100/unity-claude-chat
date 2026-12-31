@@ -30,7 +30,7 @@ namespace DerAgent100.ClaudeChat
     {
         readonly ITransport transport;
         readonly McpServer mcp;
-        bool initialized;
+        bool initialized, interrupted;
 
         public readonly List<ChatMessage> Messages = new List<ChatMessage>();
         public string SessionId;
@@ -50,12 +50,14 @@ namespace DerAgent100.ClaudeChat
             transport.Send(Protocol.UserMessage(text, images));
             Messages.Add(new ChatMessage { Role = Role.User, Text = text });
             Busy = true;
+            interrupted = false;
         }
 
         public void Interrupt()
         {
             if (!Busy) return;
             CancelPending();
+            interrupted = true;
             transport.Send(Protocol.Interrupt());
         }
 
@@ -121,7 +123,8 @@ namespace DerAgent100.ClaudeChat
                     Busy = false;
                     if (e.SessionId != null) SessionId = e.SessionId;
                     if (last != null) last.Streaming = false;
-                    if (e.IsError) Messages.Add(new ChatMessage { Role = Role.Error, Text = e.Text });
+                    // Stopping on purpose ends with an error result that the user does not need to see.
+                    if (e.IsError && !interrupted) Messages.Add(new ChatMessage { Role = Role.Error, Text = e.Text });
                     break;
             }
         }

@@ -76,6 +76,17 @@ namespace DerAgent100.ClaudeChat.Tests
         }
 
         [Test]
+        public void Stopping_does_not_show_an_error()
+        {
+            s.Send("hi", null);
+            s.Interrupt();
+            StringAssert.Contains("interrupt", t.Sent[t.Sent.Count - 1]);
+            Feed("{\"type\":\"result\",\"is_error\":true,\"result\":\"aborted\"}");
+            Assert.IsFalse(s.Busy);
+            Assert.AreEqual(1, s.Messages.Count);
+        }
+
+        [Test]
         public void Permission_waits_for_answer_and_answers_only_once()
         {
             s.Send("hi", null);

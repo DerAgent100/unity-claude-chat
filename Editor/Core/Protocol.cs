@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -49,6 +50,11 @@ namespace DerAgent100.ClaudeChat
             if (!string.IsNullOrEmpty(o.Model)) args.AddRange(new[] { "--model", o.Model });
             return args;
         }
+
+        /// <summary>Project files that can run commands; the CLI does not ask for trust without a terminal.</summary>
+        public static bool BringsOwnSettings(string folder) =>
+            new[] { ".claude/settings.json", ".claude/settings.local.json", ".mcp.json" }
+                .Any(file => System.IO.File.Exists(System.IO.Path.Combine(folder, file)));
 
         public static string Quote(string arg)
         {

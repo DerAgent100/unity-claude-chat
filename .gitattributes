@@ -1,0 +1,6 @@
+* text=auto eol=lf
+dev~ export-ignore
+docs export-ignore
+docs.meta export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore
