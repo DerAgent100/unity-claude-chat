@@ -1,0 +1,12 @@
+{
+  "name": "com.deragent100.claude-chat",
+  "displayName": "Claude Code Chat (inoffiziell)",
+  "version": "0.1.0",
+  "unity": "2022.3",
+  "description": "Chat mit Claude Code direkt im Unity-Editor. Inoffizielles Tool. Chat with Claude Code inside the Unity editor. Unofficial.",
+  "author": { "name": "DerAgent100", "url": "https://github.com/DerAgent100" },
+  "license": "MIT",
+  "dependencies": { "com.unity.nuget.newtonsoft-json": "3.2.1" },
+  "vpmDependencies": {},
+  "url": "https://github.com/DerAgent100/unity-claude-chat/releases/download/0.1.0/com.deragent100.claude-chat-0.1.0.zip"
+}

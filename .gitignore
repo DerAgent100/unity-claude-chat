@@ -1,0 +1,6 @@
+.env
+*.key
+bin/
+obj/
+*.zip
+.superpowers/
